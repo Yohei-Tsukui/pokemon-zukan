@@ -1,7 +1,11 @@
-import Image from 'next/image';
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import { getPokemon, getPokemonSpecies, getJapaneseName } from '@/lib/api/pokeapi';
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import {
+  getPokemon,
+  getPokemonSpecies,
+  getJapaneseName,
+} from "@/lib/api/pokeapi";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -34,12 +38,48 @@ export default async function PokemonDetailPage({ params }: Props) {
 
   const japaneseName = getJapaneseName(species);
   const imageUrl =
-    pokemon.sprites.other['official-artwork'].front_default ||
+    pokemon.sprites.other["official-artwork"].front_default ||
     pokemon.sprites.front_default ||
-    '';
+    "";
 
   // 図鑑番号をフォーマット
-  const formattedNumber = `No.${String(pokemon.id).padStart(4, '0')}`;
+  const formattedNumber = `No.${String(pokemon.id).padStart(4, "0")}`;
+
+  const typeLabels: Record<string, string> = {
+    normal: "ノーマル",
+    fire: "ほのお",
+    water: "みず",
+    electric: "でんき",
+    grass: "くさ",
+    ice: "こおり",
+    fighting: "かくとう",
+    poison: "どく",
+    ground: "じめん",
+    flying: "ひこう",
+    psychic: "エスパー",
+    bug: "むし",
+    rock: "いわ",
+    ghost: "ゴースト",
+    dragon: "ドラゴン",
+    dark: "あく",
+    steel: "はがね",
+    fairy: "フェアリー",
+  };
+
+  const statLabels: Record<string, string> = {
+    hp: "HP",
+    attack: "こうげき",
+    defense: "ぼうぎょ",
+    "special-attack": "とくこう",
+    "special-defense": "とくぼう",
+    speed: "すばやさ",
+  };
+
+  const flavorTextJa =
+    species.flavor_text_entries.find((entry) => entry.language.name === "ja")
+      ?.flavor_text || "";
+
+  const cleanedFlavorText = flavorTextJa.replace(/\f|\n|\r/g, " ");
 
   return (
     <main className="max-w-4xl mx-auto px-4 py-8">
@@ -48,8 +88,18 @@ export default async function PokemonDetailPage({ params }: Props) {
         href="/"
         className="inline-flex items-center gap-2 text-[var(--color-text-secondary)] hover:text-[var(--color-text)] mb-6 transition-colors"
       >
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+        <svg
+          className="w-5 h-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M15 19l-7-7 7-7"
+          />
         </svg>
         図鑑に戻る
       </Link>
@@ -110,34 +160,39 @@ export default async function PokemonDetailPage({ params }: Props) {
         <div className="p-6 space-y-6">
           {/* タイプ */}
           <section>
-            <h2 className="text-lg font-bold text-[var(--color-text)] mb-3">タイプ</h2>
+            <h2 className="text-lg font-bold text-[var(--color-text)] mb-3">
+              タイプ
+            </h2>
             <div className="flex gap-2">
               {pokemon.types.map((t) => (
                 <span
                   key={t.type.name}
                   className={`px-4 py-1 rounded-full text-white text-sm font-medium type-${t.type.name}`}
                 >
-                  {t.type.name}
+                  {typeLabels[t.type.name] || t.type.name}
                 </span>
               ))}
             </div>
-            <p className="text-sm text-[var(--color-text-secondary)] mt-2">
-              TODO: タイプ名を日本語に変換してください
-            </p>
           </section>
 
           {/* 基本情報 */}
           <section>
-            <h2 className="text-lg font-bold text-[var(--color-text)] mb-3">基本情報</h2>
+            <h2 className="text-lg font-bold text-[var(--color-text)] mb-3">
+              基本情報
+            </h2>
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-gray-50 rounded-lg p-4 text-center">
-                <p className="text-sm text-[var(--color-text-secondary)]">高さ</p>
+                <p className="text-sm text-[var(--color-text-secondary)]">
+                  高さ
+                </p>
                 <p className="text-xl font-bold text-[var(--color-text)]">
                   {pokemon.height / 10} m
                 </p>
               </div>
               <div className="bg-gray-50 rounded-lg p-4 text-center">
-                <p className="text-sm text-[var(--color-text-secondary)]">重さ</p>
+                <p className="text-sm text-[var(--color-text-secondary)]">
+                  重さ
+                </p>
                 <p className="text-xl font-bold text-[var(--color-text)]">
                   {pokemon.weight / 10} kg
                 </p>
@@ -147,26 +202,39 @@ export default async function PokemonDetailPage({ params }: Props) {
 
           {/* ステータス */}
           <section>
-            <h2 className="text-lg font-bold text-[var(--color-text)] mb-3">ステータス</h2>
-            <div className="bg-gray-50 rounded-lg p-4">
-              <p className="text-center text-[var(--color-text-secondary)]">
-                TODO: ステータスをグラフ形式で表示してください
-              </p>
-              <p className="text-center text-sm text-[var(--color-text-secondary)] mt-2">
-                pokemon.stats からデータを取得できます
-              </p>
+            <h2 className="text-lg font-bold text-[var(--color-text)] mb-3">
+              ステータス
+            </h2>
+            <div className="bg-gray-50 rounded-lg p-4 space-y-4">
+              {pokemon.stats.map((stat) => (
+                <div key={stat.stat.name}>
+                  <div className="flex justify-between mb-1 text-sm">
+                    <span className="text-[var(--color-text)]">
+                      {statLabels[stat.stat.name] || stat.stat.name}
+                    </span>
+                    <span className="font-medium text-[var(--color-text)]">
+                      {stat.base_stat}
+                    </span>
+                  </div>
+                  <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-[var(--color-primary)] rounded-full"
+                      style={{ width: `${Math.min(stat.base_stat, 100)}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
             </div>
           </section>
 
           {/* 説明文 */}
           <section>
-            <h2 className="text-lg font-bold text-[var(--color-text)] mb-3">図鑑説明</h2>
+            <h2 className="text-lg font-bold text-[var(--color-text)] mb-3">
+              図鑑説明
+            </h2>
             <div className="bg-gray-50 rounded-lg p-4">
-              <p className="text-center text-[var(--color-text-secondary)]">
-                TODO: 日本語の図鑑説明文を表示してください
-              </p>
-              <p className="text-center text-sm text-[var(--color-text-secondary)] mt-2">
-                species.flavor_text_entries から日本語のエントリーを抽出
+              <p className="leading-relaxed text-[var(--color-text)]">
+                {cleanedFlavorText || "説明文が見つかりませんでした。"}
               </p>
             </div>
           </section>

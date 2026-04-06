@@ -1,9 +1,11 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Modal } from '@/components/ui';
-import { SearchForm } from './SearchForm';
-import { SearchResults } from './SearchResults';
+import { useState } from "react";
+import { Modal } from "@/components/ui";
+import { SearchForm } from "./SearchForm";
+import { SearchResults } from "./SearchResults";
+import { PokemonCardData } from "@/lib/api/types";
+import { error } from "console";
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -13,45 +15,44 @@ interface SearchModalProps {
 export function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
+  const [results, setResults] = useState<PokemonCardData[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
-  // ============================================================
-  // TODO: 検索結果の状態管理を追加
-  // ============================================================
-  //
-  // 追加が必要な状態:
-  // const [results, setResults] = useState<Pokemon[]>([]);
-  // const [error, setError] = useState<string | null>(null);
-  //
+  console.log(error);
 
-  const handleSearch = async (keyword: string, region: string) => {
-    console.log('検索実行:', { keyword, region });
-
+  const handleSearch = async (results: PokemonCardData[]) => {
     setIsLoading(true);
     setHasSearched(true);
+    setError(null);
 
-    // TODO: 実際の検索処理を実装
-    // 1. keyword と region を使って API を呼び出す
-    // 2. 結果を results 状態に保存
-    // 3. エラーがあれば error 状態に保存
-
-    // ダミーの遅延（検索処理のシミュレーション）
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
+    setResults(results);
     setIsLoading(false);
   };
 
   const handleClose = () => {
     setHasSearched(false);
+    setResults([]);
+    setError(null);
     onClose();
   };
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose} title="Pokemon検索">
       <div className="space-y-6">
-        <SearchForm onSearch={handleSearch} isLoading={isLoading} />
+        <SearchForm
+          onSearch={handleSearch}
+          onError={(message) => setError(message)}
+          isLoading={isLoading}
+        />
 
         <div className="border-t border-[var(--color-border)] pt-4">
-          <SearchResults hasSearched={hasSearched} />
+          <SearchResults
+            results={results}
+            isLoading={isLoading}
+            hasSearched={hasSearched}
+            error={error}
+            onClose={handleClose}
+          />
         </div>
       </div>
     </Modal>

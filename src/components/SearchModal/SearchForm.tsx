@@ -1,17 +1,20 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Button, Input, Select } from '@/components/ui';
-import { REGIONS } from '@/lib/constants/regions';
+import { useState } from "react";
+import { Button, Input, Select } from "@/components/ui";
+import { REGIONS } from "@/lib/constants/regions";
+import { searchPokemon } from "@/lib/api/pokeapi";
+import { PokemonCardData } from "@/lib/api/types";
 
 interface SearchFormProps {
-  onSearch: (keyword: string, region: string) => void;
+  onSearch: (results: PokemonCardData[]) => void;
+  onError: (message: string) => void;
   isLoading: boolean;
 }
 
-export function SearchForm({ onSearch, isLoading }: SearchFormProps) {
-  const [keyword, setKeyword] = useState('');
-  const [region, setRegion] = useState('');
+export function SearchForm({ onSearch, onError, isLoading }: SearchFormProps) {
+  const [keyword, setKeyword] = useState("");
+  const [region, setRegion] = useState("");
 
   // ============================================================
   // TODO: Task 1 - 検索ハンドラーを実装
@@ -36,13 +39,26 @@ export function SearchForm({ onSearch, isLoading }: SearchFormProps) {
   // - 日本語名は getPokemonSpecies() で取得できる
   // - Promise.all() で並列にAPI呼び出しすると高速化できる
   //
-  const handleSubmit = (e: React.FormEvent) => {
+
+  //以下、実装部分3--------------------------------------------------
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSearch(keyword, region);
+
+    try {
+      const results = await searchPokemon(
+        keyword,
+        region ? Number(region) : undefined,
+      );
+
+      onSearch(results);
+    } catch {
+      onError("検索中にエラーが発生しました");
+    }
   };
 
   const regionOptions = [
-    { value: '', label: 'すべての地方' },
+    { value: "", label: "すべての地方" },
     ...REGIONS.map((r) => ({
       value: String(r.id),
       label: `${r.japaneseName} (${r.name})`,
@@ -65,12 +81,8 @@ export function SearchForm({ onSearch, isLoading }: SearchFormProps) {
         options={regionOptions}
       />
 
-      <Button
-        type="submit"
-        className="w-full"
-        disabled={isLoading}
-      >
-        {isLoading ? '検索中...' : '検索する'}
+      <Button type="submit" className="w-full" disabled={isLoading}>
+        {isLoading ? "検索中..." : "検索する"}
       </Button>
     </form>
   );

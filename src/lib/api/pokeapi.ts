@@ -152,9 +152,9 @@ export async function getPokemonCardDataBatch(
  * @returns 世代データ
  *
  * 実装ステップ:
- * 1. `${BASE_URL}/generation/${generationId}` にfetch
- * 2. レスポンスをGenerationResponseとして返す
- * 3. エラーハンドリングを追加
+ * 1. `${BASE_URL}/generation/${generationId}` にfetch　⇒　OK
+ * 2. レスポンスをGenerationResponseとして返す　⇒　OK
+ * 3. エラーハンドリングを追加　⇒　OK
  *
  * 使用例:
  * const gen = await getPokemonByGeneration(1);
@@ -163,8 +163,17 @@ export async function getPokemonCardDataBatch(
 export async function getPokemonByGeneration(
   generationId: number
 ): Promise<GenerationResponse> {
-  // TODO: 実装してください
-  throw new Error('Not implemented yet - Task 4-1');
+  // 以下、実装部分２---------------------------------------------------
+  const response = await fetch(
+    `${BASE_URL}/generation/${generationId}`,
+    { next: { revalidate: 86400 } }
+  );
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch generation: ${generationId}`);
+  }
+
+  return response.json();
 }
 
 /**
@@ -191,10 +200,46 @@ export async function getPokemonByGeneration(
  * - 大文字小文字を無視: query.toLowerCase()
  * - 日本語名検索には getPokemonSpecies() が必要
  */
+
+// 以下、実装部分1-----------------------------------------------------
 export async function searchPokemon(
   query: string,
   regionId?: number
 ): Promise<PokemonCardData[]> {
-  // TODO: 実装してください
-  throw new Error('Not implemented yet - Task 4-2');
+
+  if (!query.trim()) {
+    return [];
+  }
+
+  const normalizedQuery = query.toLowerCase();
+  const results: PokemonCardData[] = [];
+
+  let pokemonList: { name: string; url: string }[] = [];
+
+  if (regionId) {
+    const generation = await getPokemonByGeneration(regionId);
+    pokemonList = generation.pokemon_species;
+  } else {
+    const list = await getPokemonList(50, 0);
+    pokemonList = list.results;
+  }
+
+  for (const pokemon of pokemonList) {
+    const id = Number(pokemon.url.split('/').filter(Boolean).pop());
+    
+    const species = await getPokemonSpecies(id);
+    const japaneseName = getJapaneseName(species);
+
+    if (
+      pokemon.name.toLowerCase().includes(normalizedQuery) ||
+      japaneseName.includes(query)
+    ) {
+      console.log("一致:", pokemon.name, japaneseName);
+
+      const cardData = await getPokemonCardData(id);
+      results.push(cardData);
+    }
+  }
+
+  return results;
 }
