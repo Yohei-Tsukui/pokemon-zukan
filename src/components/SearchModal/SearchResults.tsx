@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 // ============================================================
 // TODO: Task 2 - 検索結果の表示を実装
@@ -22,14 +22,27 @@
 // - グリッド: "grid grid-cols-2 md:grid-cols-4 gap-4"
 // - 検索結果数も表示すると親切: "○件見つかりました"
 //
+import { PokemonCard } from "../PokemonCard";
+import { PokemonCardData } from "@/lib/api/types";
 
 interface SearchResultsProps {
-  // TODO: 適切な型を定義
-  // results: Pokemon[] のような型になる予定
+  results: PokemonCardData[];
+  isLoading: boolean;
   hasSearched: boolean;
+  error: string | null;
+  onClose: () => void;
 }
 
-export function SearchResults({ hasSearched }: SearchResultsProps) {
+export function SearchResults({
+  results,
+  isLoading,
+  hasSearched,
+  error,
+  onClose,
+}: SearchResultsProps) {
+
+  console.log(error);
+
   if (!hasSearched) {
     return (
       <div className="text-center py-8 text-[var(--color-text-secondary)]">
@@ -38,15 +51,44 @@ export function SearchResults({ hasSearched }: SearchResultsProps) {
     );
   }
 
-  // TODO: 実際の検索結果を表示する
-  // 現在はプレースホルダーのみ
-  return (
-    <div className="text-center py-8 text-[var(--color-text-secondary)]">
-      <p>検索機能は未実装です</p>
-      <p className="text-sm mt-2">
-        SearchForm.tsx と SearchResults.tsx を編集して<br />
-        検索機能を実装してください
+  if (error) {
+    return (
+      <p className="text-red-500 text-sm text-center">
+        {error}
       </p>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-8 text-[var(--color-text-secondary)]">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-300 border-t-transparent"></div>
+        <p className="mt-3">検索中...</p>
+      </div>
+    );
+  }
+
+  if (results.length === 0) {
+    return (
+      <div className="text-center py-8 text-[var(--color-text-secondary)]">
+        <p>見つかりませんでした</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-[var(--color-text-secondary)]">
+        {results.length}件見つかりました
+      </p>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {results.map((pokemon) => (
+          <div key={pokemon.id} onClick={onClose}>
+            <PokemonCard pokemon={pokemon} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
